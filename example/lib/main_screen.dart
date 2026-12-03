@@ -127,7 +127,6 @@ class _RequestJobScreenState extends State<RequestJobScreen> {
   Widget build(BuildContext context) {
     final canRequest =
         selectedSource != null && selectedDestination != null;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7F7),
       appBar: AppBar(
@@ -156,7 +155,6 @@ class _RequestJobScreenState extends State<RequestJobScreen> {
               style: TextStyle(color: Colors.grey.shade600),
             ),
             const SizedBox(height: 28),
-
             _buildLocationField(
               label: 'SOURCE',
               hint: 'Choose source location',
@@ -165,7 +163,6 @@ class _RequestJobScreenState extends State<RequestJobScreen> {
               icon: Icons.radio_button_checked,
               iconColor: Colors.green,
             ),
-
             Padding(
               padding: const EdgeInsets.only(left: 27),
               child: Container(
@@ -195,8 +192,7 @@ class _RequestJobScreenState extends State<RequestJobScreen> {
                     selectedSource!,
                     selectedDestination!,
                   );
-                }
-                    : null,
+                }: null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.black,
                   disabledBackgroundColor: Colors.grey.shade300,

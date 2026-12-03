@@ -10,7 +10,9 @@ class GeoJsonLandmarkConverter {
   }) {
     final features = response.data ?? [];
 
-    return features.map((element) {
+    return features
+        .where((element) => (element.geometry?.type == 'Point' && element.properties?["type"]!="Centroid"))
+        .map((element) {
       final properties = element.properties ?? {};
 
       final animalRef = properties['animalRef'];

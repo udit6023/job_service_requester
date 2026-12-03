@@ -13,10 +13,16 @@ dependencies:
 
   hive: ^2.2.3
   hive_flutter: ^1.1.0
+  maplibre_gl: ^0.26.2
 
   data_repository:
     git:
       url: https://github.com/iisthehimanshu/Data_Repository.git
+      ref: main
+
+  unified_map_view:
+    git:
+      url: https://github.com/iisthehimanshu/unified_map_view.git
       ref: main
 
 

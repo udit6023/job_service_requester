@@ -37,8 +37,7 @@ dependencies:
 
   job_service_requester:
     path: ../
-
-
+  maplibre_gl: ^0.26.2
 
 
 dev_dependencies:
