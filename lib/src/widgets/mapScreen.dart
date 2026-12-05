@@ -148,7 +148,10 @@ class _RequesterTrackingScreenState
             ],
           ),
           const SizedBox(height: 12),
-          Text('Worker ID: ${socket.workerId}'),
+          if (socket.worker?.displayName != null)
+            WorkerDetailsCard(worker: socket.worker)
+          else
+            Text('Worker ID: ${socket.workerId}'),
           const SizedBox(height: 8),
           if (location != null) ...[
             Text('Floor: ${location.floor}'),
@@ -205,6 +208,10 @@ class _RequesterTrackingScreenState
           const Text(
             'Your requested service has been completed successfully.',
           ),
+          if (widget.socketHandler.worker?.displayName != null) ...[
+            const SizedBox(height: 14),
+            WorkerDetailsCard(worker: widget.socketHandler.worker, caption: 'Completed by'),
+          ],
         ],
       ),
     );

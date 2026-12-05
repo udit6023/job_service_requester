@@ -11,7 +11,7 @@ class Login {
     final result = await auth.signIn(
       username: username,
       password: password,
-      appId: 'cms',          // default 'cms'; mode also defaults to 'cms'
+      appId: 'com.iwayplus.navigation',          // default 'cms'; mode also defaults to 'cms'
       // deviceId: deviceId,    // optional, saved on the user
     );
     print("signinresult:${result}");

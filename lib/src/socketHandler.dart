@@ -31,10 +31,47 @@ class RequesterSocketHandler extends ChangeNotifier {
   String? _workerId;
   String? get workerId => _workerId;
 
+  /// The worker who accepted the job: name, email, mobile as the server
+  /// sent them (`assignedTo`). Null until a worker accepts; kept after the
+  /// job completes, for the completed panel.
+  JobPerson? _worker;
+  JobPerson? get worker => _worker;
+
   Object? _error;
   Object? get error => _error;
 
   bool get isTracking => _trackingSub != null;
+
+  /// The job being followed; updates for other jobs are ignored. Null
+  /// follows every job (the old behaviour).
+  String? _jobId;
+  String? get jobId => _jobId;
+
+  /// Starts following [jobId] from scratch: no worker, no position, idle.
+  void watchJob(String jobId) {
+    _stopTracking();
+    _jobId = jobId;
+    _status = RequesterStatus.idle;
+    _worker = null;
+    _workerId = null;
+    _workerLocation = null;
+    _error = null;
+    _notify();
+  }
+
+  /// Stops following any job and goes back to idle.
+  void reset() {
+    _stopTracking();
+    _jobId = null;
+    _status = RequesterStatus.idle;
+    _worker = null;
+    _workerId = null;
+    _workerLocation = null;
+    _error = null;
+    _notify();
+  }
+
+  bool _isOther(String? jobId) => _jobId != null && jobId != null && jobId != _jobId;
 
   bool _disposed = false;
 
@@ -54,11 +91,14 @@ class RequesterSocketHandler extends ChangeNotifier {
   void _listenToJobAccepted() {
     _subscriptions.add(
       requester.jobAccepted.listen((update) {
-        final id = update.job.assignedTo;
+        if (_isOther(update.job.id)) return;
+        final worker = JobPerson.fromJson(update.job.assignedTo);
 
-        if (id == null) return;
+        if (worker == null) return;
 
+        final id = worker.id;
         _workerId = id;
+        _worker = worker;
         _workerLocation = null;
 
         _status = RequesterStatus.tracking;
@@ -72,9 +112,11 @@ class RequesterSocketHandler extends ChangeNotifier {
   void _listenToJobRejected() {
     _subscriptions.add(
       requester.jobRejected.listen((update) {
+        if (_isOther(update.job.id)) return;
         _stopTracking();
 
         _workerLocation = null;
+        _worker = null;
         _status = RequesterStatus.rejected;
 
         _notify();
@@ -85,6 +127,7 @@ class RequesterSocketHandler extends ChangeNotifier {
   void _listenToJobCompleted() {
     _subscriptions.add(
       requester.jobCompleted.listen((update) {
+        if (_isOther(update.job.id)) return;
         _stopTracking();
 
         _status = RequesterStatus.completed;
@@ -97,6 +140,7 @@ class RequesterSocketHandler extends ChangeNotifier {
   void _listenToNoResponders() {
     _subscriptions.add(
       requester.noResponders.listen((jobId) {
+        if (_isOther(jobId)) return;
         _stopTracking();
 
         _status = RequesterStatus.noResponders;
