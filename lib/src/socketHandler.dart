@@ -7,7 +7,12 @@ import '../job_service_requester.dart';
 
 enum RequesterStatus {
   idle,
+
+  /// A worker accepted and is heading for the pick-up.
   tracking,
+
+  /// The worker picked the job up and is taking it to the destination.
+  pickedUp,
   rejected,
   completed,
   noResponders,
@@ -82,6 +87,7 @@ class RequesterSocketHandler extends ChangeNotifier {
   void initialize() {
     if (_subscriptions.isNotEmpty) return;
     _listenToJobAccepted();
+    _listenToJobPickedUp();
     _listenToJobRejected();
     _listenToJobCompleted();
     _listenToNoResponders();
@@ -105,6 +111,24 @@ class RequesterSocketHandler extends ChangeNotifier {
         _notify();
 
         _trackingSocket(id);
+      }),
+    );
+  }
+
+  void _listenToJobPickedUp() {
+    _subscriptions.add(
+      requester.jobPickedUp.listen((update) {
+        if (_isOther(update.job.id)) return;
+        final worker = JobPerson.fromJson(update.job.assignedTo);
+        if (worker != null && (_worker == null || worker.displayName != null)) {
+          _worker = worker;
+          if (_workerId != worker.id) {
+            _workerId = worker.id;
+            _trackingSocket(worker.id);
+          }
+        }
+        _status = RequesterStatus.pickedUp;
+        _notify();
       }),
     );
   }

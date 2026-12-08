@@ -120,7 +120,7 @@ class _PorterRequestScreenState extends State<PorterRequestScreen> {
   _Phase get _phase {
     if (_job == null) return _Phase.form;
     return switch (_socket.status) {
-      RequesterStatus.tracking => _Phase.tracking,
+      RequesterStatus.tracking || RequesterStatus.pickedUp => _Phase.tracking,
       RequesterStatus.rejected => _Phase.returned,
       RequesterStatus.noResponders => _Phase.noPorter,
       RequesterStatus.completed => _Phase.done,
@@ -226,6 +226,10 @@ class _PorterRequestScreenState extends State<PorterRequestScreen> {
 
   Future<void> _confirmLeave() async {
     final phase = _phase;
+    if (_socket.status == RequesterStatus.pickedUp) {
+      _snack("It's been picked up, so it can't be canceled now.");
+      return;
+    }
     if (phase == _Phase.done || phase == _Phase.noPorter) {
       _backToForm(clearPlaces: phase == _Phase.done);
       return;
@@ -497,6 +501,7 @@ class _TrackingViewState extends State<_TrackingView> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     final top = MediaQuery.paddingOf(context).top;
     final porter = widget.socket.workerLocation;
+    final pickedUp = widget.socket.status == RequesterStatus.pickedUp;
     final hasPosition = porter?.lat != null && porter?.lon != null;
     return Stack(
       children: [
@@ -506,6 +511,7 @@ class _TrackingViewState extends State<_TrackingView> {
             source: widget.source,
             destination: widget.destination,
             porter: porter,
+            pickedUp: pickedUp,
             padding: EdgeInsets.only(top: top + 64, bottom: _sheetHeight),
           ),
         ),
@@ -580,29 +586,38 @@ class _TrackingViewState extends State<_TrackingView> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Porter on the way',
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: RequesterColors.ink),
+                Text(
+                  pickedUp ? 'Picked up' : 'Porter on the way',
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: RequesterColors.ink),
                 ),
                 const SizedBox(height: 2),
-                Text('Heading to ${widget.source.name ?? 'the pick-up'}', style: bodyMuted),
+                Text(
+                  pickedUp
+                      ? 'On the way to ${widget.destination.name ?? 'the delivery point'}'
+                      : 'Heading to ${widget.source.name ?? 'the pick-up'}',
+                  style: bodyMuted,
+                ),
                 const SizedBox(height: 16),
-                const _Progress(),
+                _Progress(pickedUp: pickedUp),
                 const SizedBox(height: 16),
                 WorkerDetailsCard(
                   worker: widget.socket.worker,
                   caption: 'Your porter',
                   subtitle: '${widget.jobType.label} · to ${widget.destination.name ?? 'delivery'}',
                 ),
-                const SizedBox(height: 4),
-                PillButton(
-                  label: 'Cancel request',
-                  style: PillStyle.text,
-                  color: RequesterColors.red,
-                  height: 52,
-                  busy: widget.busy,
-                  onPressed: widget.onCancel,
-                ),
+                if (pickedUp)
+                  const SizedBox(height: 8)
+                else ...[
+                  const SizedBox(height: 4),
+                  PillButton(
+                    label: 'Cancel request',
+                    style: PillStyle.text,
+                    color: RequesterColors.red,
+                    height: 52,
+                    busy: widget.busy,
+                    onPressed: widget.onCancel,
+                  ),
+                ],
               ],
             ),
           ),
@@ -612,9 +627,12 @@ class _TrackingViewState extends State<_TrackingView> {
   }
 }
 
-/// Requested ✓ — Porter assigned ✓ — Delivered (in progress).
+/// Requested ✓ — Porter assigned ✓ — Picked up — Delivered; the next step
+/// partly filled in amber.
 class _Progress extends StatelessWidget {
-  const _Progress();
+  const _Progress({required this.pickedUp});
+
+  final bool pickedUp;
 
   @override
   Widget build(BuildContext context) {
@@ -653,15 +671,19 @@ class _Progress extends StatelessWidget {
           ),
         );
     return Semantics(
-      label: 'Requested, porter assigned, delivery in progress',
+      label: pickedUp
+          ? 'Requested, porter assigned, picked up, delivery in progress'
+          : 'Requested, porter assigned, pick-up in progress',
       excludeSemantics: true,
       child: Row(
         children: [
           step('Requested', fill: 1, done: true),
           const SizedBox(width: 6),
-          step('Porter assigned', fill: 1, done: true),
+          step('Assigned', fill: 1, done: true),
           const SizedBox(width: 6),
-          step('Delivered', fill: 0.35, done: false),
+          step('Picked up', fill: pickedUp ? 1 : 0.35, done: pickedUp),
+          const SizedBox(width: 6),
+          step('Delivered', fill: pickedUp ? 0.35 : 0, done: false),
         ],
       ),
     );

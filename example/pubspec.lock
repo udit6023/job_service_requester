@@ -98,13 +98,11 @@ packages:
     source: hosted
     version: "1.0.9"
   data_repository:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      path: "."
-      ref: main
-      resolved-ref: dd7bd65fff1e4e6a1d46328afde7471ec873e4ea
-      url: "https://github.com/iisthehimanshu/Data_Repository.git"
-    source: git
+      path: "../../Data_Repository"
+      relative: true
+    source: path
     version: "0.0.1"
   dbus:
     dependency: transitive

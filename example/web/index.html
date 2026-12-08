@@ -31,6 +31,12 @@
 
   <title>example</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- unified_map_view's MapLibre map binds to the maplibre-gl JS library on
+       web; without it the map stays blank ("maplibregl is undefined" at
+       LngLat). Same version navigation_sdk vendors. -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet"/>
 </head>
 <body>
   <!--
