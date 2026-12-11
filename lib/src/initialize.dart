@@ -10,8 +10,8 @@ class Initialize {
   static Future<void> loadDataRepository()async{
     await Hive.initFlutter();
     await DataRepository.init(const DataConfig(
-      baseUrl: 'https://maps.iwayplus.in',
-      apiKey: '98f13750-c905-11f0-b802-d78f56bdcf4f',
+      baseUrl: 'https://dev.iwayplus.in',
+      apiKey: '7cc62870-d67e-11f0-91ed-2f0eb903e7db',
     ));
   }
 
@@ -22,7 +22,7 @@ class Initialize {
     await porter.socket.connect(
       auth: PorterSocketAuth.apiKey, // use the API key instead of the token
       userId: userId,          // needed with apiKey: it can't be read from a key
-      url: 'https://maps.iwayplus.in',   // defaults to DataConfig.baseUrl
+      url: 'https://dev.iwayplus.in',   // defaults to DataConfig.baseUrl
       );
     }
 

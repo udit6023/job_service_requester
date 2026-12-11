@@ -194,6 +194,23 @@ class _PorterRequestScreenState extends State<PorterRequestScreen> {
     await _request();
   }
 
+  /// After no responders the job is still `REQUESTED`: ask the server to
+  /// search again for the same job instead of making a new one.
+  Future<void> _searchAgain() async {
+    final job = _job;
+    if (job == null) return;
+    setState(() => _busy = true);
+    final result = await _requester.reRequestJob(job.id);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!result.success) {
+      _snack(result.message ?? "Couldn't search again. Try again.");
+      return;
+    }
+    _socket.watchJob(job.id);
+    setState(() => _job = result.job ?? job);
+  }
+
   /// [force]: go back to the form even if the server refuses (the job is
   /// over anyway, as after no responders).
   Future<void> _cancel({bool force = false}) async {
@@ -382,7 +399,7 @@ class _PorterRequestScreenState extends State<PorterRequestScreen> {
         bottom: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PillButton(label: 'Search again', onPressed: _requestAgain, busy: _busy),
+            PillButton(label: 'Search again', onPressed: _searchAgain, busy: _busy),
             const SizedBox(height: 12),
             PillButton(
               label: 'Cancel request',
